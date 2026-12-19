@@ -1,11 +1,9 @@
 (ns task-c6)
 
 (def tx-attempts
-  "Counts every booking transaction attempt. STM may run the dosync body again on retry."
   (atom 0))
 
 (def tx-commits
-  "Counts successful booking transaction commits."
   (atom 0))
 
 ;;;an empty route map
@@ -40,8 +38,6 @@
       (assoc-in [:backward to] reverse-dest-desc))))
 
 (defn tickets-snapshot
-  "Reads all ticket refs inside the transaction once, so that the path search
-   itself can stay a pure function."
   [route-map]
   (reduce-kv
     (fn [acc source destinations]
@@ -53,8 +49,6 @@
     (:forward route-map)))
 
 (defn cheapest-path
-  "Pure Dijkstra search over the routes that still have tickets in snapshot.
-   Returns a vector of the total price and the path, or nil."
   [route-map snapshot from to]
   (letfn [(neighbors [city]
             (filter (fn [entry]
@@ -96,9 +90,6 @@
                 (recur (first updated) (second updated) (conj visited city))))))))))
 
 (defn book-tickets
-  "Tries to book tickets and decrement appropriate references in route-map atomically
-   returns map with either :price (for the whole route) and :path (a list of destination names) keys 
-          or with :error key that indicates that booking is impossible due to lack of tickets"
   [route-map from to]
   (if (= from to)
     {:path (list), :price 0}

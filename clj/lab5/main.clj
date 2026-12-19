@@ -1,14 +1,12 @@
 (ns main)
 
 (def tx-attempts
-  "Counts every transaction attempt. STM may run the dosync body again on retry."
   (atom 0))
 
 (def tx-commits
-  "Counts successful transaction commits."
   (atom 0))
 
-(defn- take-forks
+(defn take-forks
   [forks left right]
   (let [result
         (dosync
@@ -32,7 +30,7 @@
     (swap! tx-commits inc)
     result))
 
-(defn- release-forks
+(defn release-forks
   [forks left right]
   (let [result
         (dosync
@@ -88,15 +86,3 @@
          :fork-uses (mapv (fn [fork] (get (deref fork) :uses)) forks)
          :timed-out (count (filter (fn [outcome] (= outcome :timeout)) outcomes))}))))
 
-(defn -main [& args]
-  (println "Even, 4 philosophers:"
-           (run {:philosophers 4, :think-ms 20, :eat-ms 20, :rounds 3}))
-  (println "Odd, 5 philosophers:"
-           (run {:philosophers 5, :think-ms 20, :eat-ms 20, :rounds 3}))
-  (println "Livelock attempt, even (no thinking):"
-           (run {:philosophers 4, :think-ms 0, :eat-ms 10, :rounds 2,
-                 :timeout-ms 3000}))
-  (println "Livelock attempt, odd (no thinking):"
-           (run {:philosophers 5, :think-ms 0, :eat-ms 10, :rounds 2,
-                 :timeout-ms 3000}))
-  (shutdown-agents))
